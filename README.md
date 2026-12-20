@@ -4,9 +4,11 @@ Aplicação web estática, responsiva e sem dependências de servidor desenvolvi
 
 **Acesse a ferramenta online:** [calculadoradenotasufpb.netlify.app](https://calculadoradenotasufpb.netlify.app)
 
-## Preview 
+## Preview
 
-<img width="1022" height="594" alt="Captura de tela 2026-12-20 113655" src="https://github.com/user-attachments/assets/67e613ce-b262-4d00-8f35-2f25612b08e9" />
+<p align="center">
+  <img src="./assets/preview.png" alt="Preview da Calculadora de Notas UFPB" width="800">
+</p>
 
 
 ## Funcionalidades
