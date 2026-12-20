@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Notas — UFPB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #1d4ed8;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #1d4ed8;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+  <!-- Cabeçalho -->
+  <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 border border-white/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Calculadora de Notas — UFPB</h1>
+          <p class="text-blue-100 text-xs sm:text-sm">Simule sua média parcial, exame final e frequência (Resolução CONSEPE nº 29/2020)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnExemplo" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">
+          Carregar exemplo
+        </button>
+        <button id="btnLimpar" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-white/10 hover:bg-white/20 text-blue-100 border border-white/15 transition">
+          Limpar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Coluna Esquerda: Entradas -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- Dados opcionais -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wide mb-3">Identificação (opcional)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="inputNome" class="block text-xs font-medium text-slate-600 mb-1">Seu nome</label>
+              <input id="inputNome" type="text" placeholder="Ex.: Ana Silva" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" />
+            </div>
+            <div>
+              <label for="inputDisciplina" class="block text-xs font-medium text-slate-600 mb-1">Disciplina</label>
+              <input id="inputDisciplina" type="text" placeholder="Ex.: Cálculo I" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Avaliações e Atividades -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wide">Avaliações e Atividades</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Aceita ponto ou vírgula (ex.: 7,5 ou 7.5).</p>
+            </div>
+            <!-- Alternador de Média -->
+            <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200 self-start sm:self-auto" role="group" aria-label="Tipo de média">
+              <button id="btnMediaSimples" type="button" class="px-3 py-1 text-xs font-semibold rounded-md transition bg-white text-blue-800 shadow-sm">
+                Média Simples
+              </button>
+              <button id="btnMediaPonderada" type="button" class="px-3 py-1 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-800">
+                Ponderada (Pesos)
+              </button>
+            </div>
+          </div>
+
+          <div id="listaAvaliacoes" class="space-y-2.5"></div>
+
+          <div id="erroValidacao" class="hidden mt-3 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+            <button id="btnAdicionar" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Adicionar avaliação
+            </button>
+            <span id="contadorAvaliacoes" class="text-xs text-slate-500">3 avaliações</span>
+          </div>
+        </div>
+
+        <!-- Verificador de Frequência -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wide">Verificador de Frequência (75%)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Opcional: confira se suas faltas estão dentro do limite permitido.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input id="toggleFrequencia" type="checkbox" class="w-4 h-4 rounded text-blue-700 focus:ring-blue-500 border-slate-300" />
+              <span class="text-xs font-medium text-slate-600">Ativar</span>
+            </label>
+          </div>
+
+          <div id="painelFrequencia" class="hidden pt-3 border-t border-slate-100 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="selectCargaHoraria" class="block text-xs font-medium text-slate-600 mb-1">Carga horária da disciplina</label>
+                <select id="selectCargaHoraria" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <option value="30">30 horas (máx. 7,5h de faltas)</option>
+                  <option value="45">45 horas (máx. 11,25h de faltas)</option>
+                  <option value="60" selected>60 horas (máx. 15h de faltas)</option>
+                  <option value="75">75 horas (máx. 18,75h de faltas)</option>
+                  <option value="90">90 horas (máx. 22,5h de faltas)</option>
+                  <option value="120">120 horas (máx. 30h de faltas)</option>
+                </select>
+              </div>
+              <div>
+                <label for="inputFaltasHoras" class="block text-xs font-medium text-slate-600 mb-1">Total de faltas (em horas-aula)</label>
+                <input id="inputFaltasHoras" type="number" min="0" step="1" value="4" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+            <div id="resumoFrequencia" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coluna Direita: Resultados -->
+      <aside class="lg:col-span-5 space-y-5">
+        <!-- Card Principal de Situação -->
+        <div id="cardResultado" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div id="bannerStatus" class="px-5 py-4 bg-amber-50 border-b border-amber-200 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span id="badgeStatus" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                Na Prova Final
+              </span>
+              <span id="labelIdentificacao" class="text-xs font-medium text-slate-600 truncate"></span>
+            </div>
+            <p id="tituloStatus" class="text-lg sm:text-xl font-extrabold text-amber-900 mt-1.5">Você está na final</p>
+            <p id="descricaoStatus" class="text-xs sm:text-sm text-amber-800/90 mt-1"></p>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Métricas -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="block text-xs font-medium text-slate-500">Média Parcial (MP)</span>
+                <span id="valorMedia" class="block text-2xl font-extrabold text-slate-900 mt-0.5">6,00</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="block text-xs font-medium text-slate-500">Nota mín. na Final</span>
+                <span id="valorNecessaria" class="block text-2xl font-extrabold text-blue-700 mt-0.5">3,50</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="block text-xs font-medium text-slate-500">Maior nota</span>
+                <span id="valorMaior" class="block text-base font-bold text-slate-800 mt-0.5">6,50</span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="block text-xs font-medium text-slate-500">Menor nota</span>
+                <span id="valorMenor" class="block text-base font-bold text-slate-800 mt-0.5">5,50</span>
+              </div>
+            </div>
+
+            <!-- Barra Visual da Escala UFPB -->
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1.5">
+                <span>0,0</span>
+                <span>4,0 (Final)</span>
+                <span>7,0 (Aprovado)</span>
+                <span>10,0</span>
+              </div>
+              <div class="relative h-3.5 rounded-full overflow-hidden flex bg-slate-200">
+                <div class="w-[40%] bg-rose-400" title="Reprovado (< 4,0)"></div>
+                <div class="w-[30%] bg-amber-400" title="Exame Final (4,0 a 6,99)"></div>
+                <div class="w-[30%] bg-emerald-500" title="Aprovado (>= 7,0)"></div>
+                <div id="marcadorMedia" class="absolute top-0 bottom-0 w-1.5 bg-slate-900 rounded-full shadow transition-all duration-300" style="left: 60%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>Reprovado direto</span>
+                <span>Exame Final</span>
+                <span>Aprovado direto</span>
+              </div>
+            </div>
+
+            <!-- Simulador de Exame Final -->
+            <div id="boxSimuladorFinal" class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wide text-blue-900">Simulador do Exame Final</h3>
+                <span class="text-[11px] font-mono text-blue-700">MF = (MP×6 + EF×4) ÷ 10</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="sliderFinal" type="range" min="0" max="10" step="0.1" value="5.0" class="w-full accent-blue-700" aria-label="Nota simulada no exame final" />
+                <input id="inputFinal" type="text" inputmode="decimal" value="5,0" class="w-16 px-2 py-1.5 text-center text-sm font-bold rounded-lg border border-blue-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Nota no exame final" />
+              </div>
+              <div id="resultadoSimulacaoFinal" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-blue-100 text-xs sm:text-sm">
+                <span class="text-slate-600">Média Final (MF): <strong id="valorMediaFinal" class="text-slate-900">5,60</strong></span>
+                <span id="badgeFinal" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Aprovado na final</span>
+              </div>
+            </div>
+
+            <!-- Botão Copiar Resumo -->
+            <button id="btnCopiar" type="button" class="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copiar resumo do resultado
+            </button>
+          </div>
+        </div>
+
+        <!-- Regras Oficiais -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-slate-600 mb-2.5">Critérios Oficiais da UFPB</h3>
+          <ul class="space-y-2 text-xs text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+              <span><strong>Aprovado por média:</strong> Média Parcial (MP) maior ou igual a <strong>7,0</strong>.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400 mt-1.5 shrink-0"></span>
+              <span><strong>Exame Final:</strong> MP entre <strong>4,0 e 6,99</strong>. Aprovação com Média Final <strong>≥ 5,0</strong>, calculada por <code class="px-1 py-0.5 bg-slate-100 rounded text-slate-700">(MP×6 + EF×4) ÷ 10</code>.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-500 mt-1.5 shrink-0"></span>
+              <span><strong>Reprovado direto:</strong> MP inferior a <strong>4,0</strong> (sem direito ao exame final).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-600 mt-1.5 shrink-0"></span>
+              <span><strong>Frequência mínima:</strong> <strong>75%</strong> de presença obrigatória na disciplina.</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Toast de confirmação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const MEDIA_APROVACAO_DIRETA = 7.0;
+    const MEDIA_EXCELENCIA = 9.0;
+    const MEDIA_MINIMA_FINAL = 4.0;
+    const MEDIA_APROVACAO_FINAL = 5.0;
+    const PESO_MP = 6.0;
+    const PESO_EF = 4.0;
+    const MAX_AVALIACOES = 10;
+
+    let usarPesos = false;
+    let proximoId = 1;
+    let avaliacoes = [
+      { id: proximoId++, rotulo: "Avaliação 1", nota: "5,5", peso: "1" },
+      { id: proximoId++, rotulo: "Avaliação 2", nota: "6,0", peso: "1" },
+      { id: proximoId++, rotulo: "Avaliação 3", nota: "6,5", peso: "1" },
+    ];
+    let notaExameFinal = 5.0;
+    let toastTimer = null;
+
+    // Elementos do DOM
+    const inputNome = document.getElementById("inputNome");
+    const inputDisciplina = document.getElementById("inputDisciplina");
+    const listaAvaliacoes = document.getElementById("listaAvaliacoes");
+    const erroValidacao = document.getElementById("erroValidacao");
+    const contadorAvaliacoes = document.getElementById("contadorAvaliacoes");
+    const btnAdicionar = document.getElementById("btnAdicionar");
+    const btnMediaSimples = document.getElementById("btnMediaSimples");
+    const btnMediaPonderada = document.getElementById("btnMediaPonderada");
+    const btnExemplo = document.getElementById("btnExemplo");
+    const btnLimpar = document.getElementById("btnLimpar");
+    const btnCopiar = document.getElementById("btnCopiar");
+
+    const toggleFrequencia = document.getElementById("toggleFrequencia");
+    const painelFrequencia = document.getElementById("painelFrequencia");
+    const selectCargaHoraria = document.getElementById("selectCargaHoraria");
+    const inputFaltasHoras = document.getElementById("inputFaltasHoras");
+    const resumoFrequencia = document.getElementById("resumoFrequencia");
+
+    const bannerStatus = document.getElementById("bannerStatus");
+    const badgeStatus = document.getElementById("badgeStatus");
+    const labelIdentificacao = document.getElementById("labelIdentificacao");
+    const tituloStatus = document.getElementById("tituloStatus");
+    const descricaoStatus = document.getElementById("descricaoStatus");
+    const valorMedia = document.getElementById("valorMedia");
+    const valorNecessaria = document.getElementById("valorNecessaria");
+    const valorMaior = document.getElementById("valorMaior");
+    const valorMenor = document.getElementById("valorMenor");
+    const marcadorMedia = document.getElementById("marcadorMedia");
+
+    const boxSimuladorFinal = document.getElementById("boxSimuladorFinal");
+    const sliderFinal = document.getElementById("sliderFinal");
+    const inputFinal = document.getElementById("inputFinal");
+    const valorMediaFinal = document.getElementById("valorMediaFinal");
+    const badgeFinal = document.getElementById("badgeFinal");
+    const toast = document.getElementById("toast");
+
+    function formatarNota(valor) {
+      return valor.toFixed(2).replace(".", ",");
+    }
+
+    function parseNumero(texto) {
+      const limpo = String(texto ?? "").trim().replace(",", ".");
+      if (limpo === "") return null;
+      const num = Number(limpo);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function mostrarToast(mensagem) {
+      toast.textContent = mensagem;
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0", "pointer-events-none");
+      }, 2500);
+    }
+
+    function renderizarAvaliacoes() {
+      listaAvaliacoes.innerHTML = "";
+      avaliacoes.forEach((item, idx) => {
+        const linha = document.createElement("div");
+        linha.className = "grid grid-cols-12 gap-2 items-center";
+
+        const colNome = usarPesos ? "col-span-5" : "col-span-7";
+        const colNota = usarPesos ? "col-span-3" : "col-span-4";
+
+        linha.innerHTML = `
+          <div class="${colNome}">
+            <input type="text" data-id="${item.id}" data-campo="rotulo" value="${item.rotulo.replace(/"/g, "&quot;")}" placeholder="Avaliação ${idx + 1}" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition" aria-label="Nome da avaliação ${idx + 1}" />
+          </div>
+          <div class="${colNota}">
+            <input type="text" inputmode="decimal" data-id="${item.id}" data-campo="nota" value="${item.nota}" placeholder="0 a 10" class="w-full px-3 py-2 text-sm font-semibold text-center rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" aria-label="Nota da avaliação ${idx + 1}" />
+          </div>
+          ${usarPesos ? `
+          <div class="col-span-3">
+            <input type="text" inputmode="decimal" data-id="${item.id}" data-campo="peso" value="${item.peso}" placeholder="Peso" class="w-full px-2.5 py-2 text-sm text-center rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" aria-label="Peso da avaliação ${idx + 1}" />
+          </div>
+          ` : ""}
+          <div class="col-span-1 flex justify-end">
+            <button type="button" data-remover="${item.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition disabled:opacity-30 disabled:pointer-events-none" title="Remover avaliação" aria-label="Remover avaliação ${idx + 1}" ${avaliacoes.length <= 1 ? "disabled" : ""}>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `;
+        listaAvaliacoes.appendChild(linha);
+      });
+
+      const total = avaliacoes.length;
+      contadorAvaliacoes.textContent = `${total} ${total === 1 ? "avaliação" : "avaliações"}`;
+      btnAdicionar.disabled = total >= MAX_AVALIACOES;
+      btnAdicionar.classList.toggle("opacity-50", total >= MAX_AVALIACOES);
+    }
+
+    function atualizarModoMedia() {
+      if (usarPesos) {
+        btnMediaPonderada.className = "px-3 py-1 text-xs font-semibold rounded-md transition bg-white text-blue-800 shadow-sm";
+        btnMediaSimples.className = "px-3 py-1 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-800";
+      } else {
+        btnMediaSimples.className = "px-3 py-1 text-xs font-semibold rounded-md transition bg-white text-blue-800 shadow-sm";
+        btnMediaPonderada.className = "px-3 py-1 text-xs font-semibold rounded-md transition text-slate-600 hover:text-slate-800";
+      }
+      renderizarAvaliacoes();
+      calcularEAtualizar();
+    }
+
+    function calcularFrequencia() {
+      if (!toggleFrequencia.checked) return null;
+      const carga = Number(selectCargaHoraria.value) || 60;
+      const faltas = Math.max(0, Number(inputFaltasHoras.value) || 0);
+      const maxFaltas = carga * 0.25;
+      const presencaPct = Math.max(0, ((carga - faltas) / carga) * 100);
+      const restante = Math.max(0, maxFaltas - faltas);
+      const reprovadoFalta = presencaPct < 75;
+
+      if (reprovadoFalta) {
+        resumoFrequencia.className = "p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm";
+        resumoFrequencia.innerHTML = `<strong>Frequência: ${presencaPct.toFixed(1).replace(".", ",")}%</strong> — Abaixo do mínimo de 75%. Limite excedido em ${(faltas - maxFaltas).toFixed(1).replace(".", ",")}h.`;
+      } else {
+        resumoFrequencia.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm";
+        resumoFrequencia.innerHTML = `<strong>Frequência: ${presencaPct.toFixed(1).replace(".", ",")}%</strong> — Regular! Você ainda pode faltar até <strong>${restante.toFixed(1).replace(".", ",")}h</strong> sem reprovar por falta.`;
+      }
+      return { carga, faltas, presencaPct, reprovadoFalta };
+    }
+
+    function atualizarSimulacaoFinal(mediaParcial) {
+      const mf = (mediaParcial * PESO_MP + notaExameFinal * PESO_EF) / (PESO_MP + PESO_EF);
+      valorMediaFinal.textContent = formatarNota(mf);
+      if (mf >= MEDIA_APROVACAO_FINAL) {
+        badgeFinal.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+        badgeFinal.textContent = "Aprovado na final";
+      } else {
+        badgeFinal.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+        badgeFinal.textContent = "Reprovado na final";
+      }
+    }
+
+    function aplicarEstiloBanner(tipo) {
+      const estilos = {
+        aprovado: {
+          banner: "px-5 py-4 bg-emerald-50 border-b border-emerald-200 transition-colors",
+          badge: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800",
+          titulo: "text-lg sm:text-xl font-extrabold text-emerald-900 mt-1.5",
+          desc: "text-xs sm:text-sm text-emerald-800/90 mt-1",
+        },
+        final: {
+          banner: "px-5 py-4 bg-amber-50 border-b border-amber-200 transition-colors",
+          badge: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800",
+          titulo: "text-lg sm:text-xl font-extrabold text-amber-900 mt-1.5",
+          desc: "text-xs sm:text-sm text-amber-800/90 mt-1",
+        },
+        reprovado: {
+          banner: "px-5 py-4 bg-rose-50 border-b border-rose-200 transition-colors",
+          badge: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800",
+          titulo: "text-lg sm:text-xl font-extrabold text-rose-900 mt-1.5",
+          desc: "text-xs sm:text-sm text-rose-800/90 mt-1",
+        },
+        neutro: {
+          banner: "px-5 py-4 bg-slate-100 border-b border-slate-200 transition-colors",
+          badge: "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700",
+          titulo: "text-lg sm:text-xl font-extrabold text-slate-800 mt-1.5",
+          desc: "text-xs sm:text-sm text-slate-600 mt-1",
+        },
+      };
+      const s = estilos[tipo];
+      bannerStatus.className = s.banner;
+      badgeStatus.className = s.badge;
+      tituloStatus.className = s.titulo;
+      descricaoStatus.className = s.desc;
+    }
+
+    function calcularEAtualizar() {
+      const nome = inputNome.value.trim();
+      const disciplina = inputDisciplina.value.trim();
+      labelIdentificacao.textContent = [nome, disciplina].filter(Boolean).join(" • ");
+
+      const freq = calcularFrequencia();
+      const notasValidas = [];
+      const pesosValidos = [];
+      const erros = [];
+
+      avaliacoes.forEach((item, idx) => {
+        const n = parseNumero(item.nota);
+        if (n === null) return;
+        if (Number.isNaN(n) || n < 0 || n > 10) {
+          erros.push(`A nota da "${item.rotulo || `Avaliação ${idx + 1}`}" deve estar entre 0 e 10.`);
+          return;
+        }
+        if (usarPesos) {
+          const p = parseNumero(item.peso);
+          if (p === null || Number.isNaN(p) || p <= 0) {
+            erros.push(`O peso da "${item.rotulo || `Avaliação ${idx + 1}`}" deve ser maior que zero.`);
+            return;
+          }
+          pesosValidos.push(p);
+        }
+        notasValidas.push(n);
+      });
+
+      if (erros.length > 0) {
+        erroValidacao.textContent = erros[0];
+        erroValidacao.classList.remove("hidden");
+      } else {
+        erroValidacao.classList.add("hidden");
+      }
+
+      if (notasValidas.length === 0 || erros.length > 0) {
+        aplicarEstiloBanner("neutro");
+        badgeStatus.textContent = "Aguardando notas";
+        tituloStatus.textContent = "Informe suas notas";
+        descricaoStatus.textContent = "Preencha ao menos uma avaliação válida (0 a 10) para ver sua situação.";
+        valorMedia.textContent = "—";
+        valorNecessaria.textContent = "—";
+        valorMaior.textContent = "—";
+        valorMenor.textContent = "—";
+        marcadorMedia.style.left = "0%";
+        boxSimuladorFinal.classList.add("hidden");
+        return null;
+      }
+
+      let mediaParcial = 0;
+      if (usarPesos) {
+        const somaPesos = pesosValidos.reduce((acc, p) => acc + p, 0);
+        const somaPonderada = notasValidas.reduce((acc, n, i) => acc + n * pesosValidos[i], 0);
+        mediaParcial = somaPonderada / somaPesos;
+      } else {
+        mediaParcial = notasValidas.reduce((acc, n) => acc + n, 0) / notasValidas.length;
+      }
+
+      const maior = Math.max(...notasValidas);
+      const menor = Math.min(...notasValidas);
+      const posPct = Math.min(98.5, Math.max(0, (mediaParcial / 10) * 100));
+
+      valorMedia.textContent = formatarNota(mediaParcial);
+      valorMaior.textContent = formatarNota(maior);
+      valorMenor.textContent = formatarNota(menor);
+      marcadorMedia.style.left = `${posPct}%`;
+
+      let situacaoTexto = "";
+      let necessaria = null;
+
+      if (freq && freq.reprovadoFalta) {
+        aplicarEstiloBanner("reprovado");
+        badgeStatus.textContent = "Reprovado por Falta";
+        tituloStatus.textContent = "Frequência abaixo de 75%";
+        descricaoStatus.textContent = `Mesmo com média ${formatarNota(mediaParcial)}, a frequência de ${freq.presencaPct.toFixed(1).replace(".", ",")}% está abaixo do mínimo exigido pela UFPB.`;
+        valorNecessaria.textContent = "Sem direito";
+        valorNecessaria.className = "block text-lg font-extrabold text-rose-600 mt-1.5";
+        boxSimuladorFinal.classList.add("hidden");
+        situacaoTexto = "Reprovado por falta";
+      } else if (mediaParcial >= MEDIA_EXCELENCIA) {
+        aplicarEstiloBanner("aprovado");
+        badgeStatus.textContent = "Aprovado com Excelência";
+        tituloStatus.textContent = "Aprovado por média!";
+        descricaoStatus.textContent = "Excelente desempenho! Você atingiu média igual ou superior a 9,0 e está dispensado do exame final.";
+        valorNecessaria.textContent = "Dispensado";
+        valorNecessaria.className = "block text-lg font-extrabold text-emerald-700 mt-1.5";
+        boxSimuladorFinal.classList.add("hidden");
+        situacaoTexto = "Aprovado por média com excelência";
+      } else if (mediaParcial >= MEDIA_APROVACAO_DIRETA) {
+        aplicarEstiloBanner("aprovado");
+        badgeStatus.textContent = "Aprovado por Média";
+        tituloStatus.textContent = "Você passou direto!";
+        descricaoStatus.textContent = "Sua média parcial atingiu 7,0 ou mais. Você está dispensado do exame final.";
+        valorNecessaria.textContent = "Dispensado";
+        valorNecessaria.className = "block text-lg font-extrabold text-emerald-700 mt-1.5";
+        boxSimuladorFinal.classList.add("hidden");
+        situacaoTexto = "Aprovado por média";
+      } else if (mediaParcial >= MEDIA_MINIMA_FINAL) {
+        necessaria = (MEDIA_APROVACAO_FINAL * (PESO_MP + PESO_EF) - mediaParcial * PESO_MP) / PESO_EF;
+        aplicarEstiloBanner("final");
+        badgeStatus.textContent = "Exame Final";
+        tituloStatus.textContent = "Você está na final";
+        descricaoStatus.textContent = `Você precisa tirar pelo menos ${formatarNota(necessaria)} no exame final para alcançar média final 5,0.`;
+        valorNecessaria.textContent = formatarNota(necessaria);
+        valorNecessaria.className = "block text-2xl font-extrabold text-blue-700 mt-0.5";
+        boxSimuladorFinal.classList.remove("hidden");
+        atualizarSimulacaoFinal(mediaParcial);
+        situacaoTexto = `Na final (precisa de ${formatarNota(necessaria)} no exame final)`;
+      } else {
+        aplicarEstiloBanner("reprovado");
+        badgeStatus.textContent = "Reprovado Direto";
+        tituloStatus.textContent = "Reprovado sem direito à final";
+        descricaoStatus.textContent = "Sua média parcial ficou abaixo de 4,0, limite mínimo para realizar o exame final na UFPB.";
+        valorNecessaria.textContent = "Sem direito";
+        valorNecessaria.className = "block text-lg font-extrabold text-rose-600 mt-1.5";
+        boxSimuladorFinal.classList.add("hidden");
+        situacaoTexto = "Reprovado (sem direito ao exame final)";
+      }
+
+      return { nome, disciplina, notasValidas, mediaParcial, maior, menor, situacaoTexto, necessaria, freq };
+    }
+
+    // Eventos da lista de avaliações (delegação)
+    listaAvaliacoes.addEventListener("input", (e) => {
+      const target = e.target;
+      const id = Number(target.dataset.id);
+      const campo = target.dataset.campo;
+      if (!id || !campo) return;
+      const item = avaliacoes.find((a) => a.id === id);
+      if (item) {
+        item[campo] = target.value;
+        calcularEAtualizar();
+      }
+    });
+
+    listaAvaliacoes.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-remover]");
+      if (!btn || avaliacoes.length <= 1) return;
+      const id = Number(btn.dataset.remover);
+      avaliacoes = avaliacoes.filter((a) => a.id !== id);
+      renderizarAvaliacoes();
+      calcularEAtualizar();
+    });
+
+    btnAdicionar.addEventListener("click", () => {
+      if (avaliacoes.length >= MAX_AVALIACOES) return;
+      avaliacoes.push({
+        id: proximoId++,
+        rotulo: `Avaliação ${avaliacoes.length + 1}`,
+        nota: "",
+        peso: "1",
+      });
+      renderizarAvaliacoes();
+      calcularEAtualizar();
+    });
+
+    btnMediaSimples.addEventListener("click", () => {
+      if (!usarPesos) return;
+      usarPesos = false;
+      atualizarModoMedia();
+    });
+
+    btnMediaPonderada.addEventListener("click", () => {
+      if (usarPesos) return;
+      usarPesos = true;
+      atualizarModoMedia();
+    });
+
+    btnExemplo.addEventListener("click", () => {
+      inputNome.value = "Ana Silva";
+      inputDisciplina.value = "Cálculo I";
+      usarPesos = false;
+      avaliacoes = [
+        { id: proximoId++, rotulo: "Prova 1", nota: "5,5", peso: "1" },
+        { id: proximoId++, rotulo: "Prova 2", nota: "6,0", peso: "1" },
+        { id: proximoId++, rotulo: "Atividade 3", nota: "6,5", peso: "1" },
+      ];
+      notaExameFinal = 4.0;
+      sliderFinal.value = "4.0";
+      inputFinal.value = "4,0";
+      atualizarModoMedia();
+      mostrarToast("Exemplo carregado!");
+    });
+
+    btnLimpar.addEventListener("click", () => {
+      inputNome.value = "";
+      inputDisciplina.value = "";
+      avaliacoes = [
+        { id: proximoId++, rotulo: "Avaliação 1", nota: "", peso: "1" },
+        { id: proximoId++, rotulo: "Avaliação 2", nota: "", peso: "1" },
+        { id: proximoId++, rotulo: "Avaliação 3", nota: "", peso: "1" },
+      ];
+      renderizarAvaliacoes();
+      calcularEAtualizar();
+      mostrarToast("Campos limpos.");
+    });
+
+    inputNome.addEventListener("input", calcularEAtualizar);
+    inputDisciplina.addEventListener("input", calcularEAtualizar);
+
+    toggleFrequencia.addEventListener("change", () => {
+      painelFrequencia.classList.toggle("hidden", !toggleFrequencia.checked);
+      calcularEAtualizar();
+    });
+    selectCargaHoraria.addEventListener("change", calcularEAtualizar);
+    inputFaltasHoras.addEventListener("input", calcularEAtualizar);
+
+    sliderFinal.addEventListener("input", () => {
+      notaExameFinal = Number(sliderFinal.value);
+      inputFinal.value = notaExameFinal.toFixed(1).replace(".", ",");
+      calcularEAtualizar();
+    });
+
+    inputFinal.addEventListener("input", () => {
+      const val = parseNumero(inputFinal.value);
+      if (val !== null && !Number.isNaN(val) && val >= 0 && val <= 10) {
+        notaExameFinal = val;
+        sliderFinal.value = String(val);
+        calcularEAtualizar();
+      }
+    });
+
+    btnCopiar.addEventListener("click", async () => {
+      const res = calcularEAtualizar();
+      if (!res) {
+        mostrarToast("Informe notas válidas antes de copiar.");
+        return;
+      }
+      const linhas = [
+        "=== Resumo Acadêmico (UFPB) ===",
+        res.nome ? `Estudante: ${res.nome}` : null,
+        res.disciplina ? `Disciplina: ${res.disciplina}` : null,
+        `Notas: ${res.notasValidas.map(formatarNota).join(", ")}`,
+        `Média Parcial (MP): ${formatarNota(res.mediaParcial)}`,
+        `Situação: ${res.situacaoTexto}`,
+        res.freq ? `Frequência: ${res.freq.presencaPct.toFixed(1).replace(".", ",")}%` : null,
+      ].filter(Boolean);
+      const texto = linhas.join("\n");
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(texto);
+        } else {
+          throw new Error("Clipboard API indisponível");
+        }
+        mostrarToast("Resumo copiado para a área de transferência!");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = texto;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        mostrarToast("Resumo copiado para a área de transferência!");
+      }
+    });
+
+    // Inicialização
+    renderizarAvaliacoes();
+    calcularEAtualizar();
+  </script>
+</body>
+</html>
